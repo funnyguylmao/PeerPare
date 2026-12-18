@@ -41,6 +41,14 @@ const loadProfile = () => {
 export default function App() {
   // если существет уже созданный профиль то загружает его
   const [me, setMe] = useState(loadProfile);
+  const [requests, setRequests] = useState(
+    () => JSON.parse(localStorage.getItem("requests")) || {});
+
+  function setStatus(id, status) {
+    const next = { ...requests, [id]: status };
+    localStorage.setItem("requests", JSON.stringify(next));
+    setRequests(next);
+  }
   // редактирование профиля
   const [isEditing, setIsEditing] = useState(false);
   // когда форма заполнена не корректно то выводит ошибку
@@ -87,10 +95,21 @@ export default function App() {
     return (
       <main>
         <h1>Привет, {me.name}!</h1>
+        <p>Встречайтесь в школе или общественных местах и предупредите родителей или учителя</p>
         {matches.map((s) => (
-          <p key={s.id}>{s.name}, {s.grade} класс: {s.points} баллов</p>
+          <div key={s.id}>
+            <p>{s.name}, {s.grade} класс: {s.points} баллов</p>
+            {!requests[s.id] && (
+              <button onClick={() => setStatus(s.id, "sent")}>Отправить заявку</button>
+            )}
+            {requests[s.id] === "sent" && (
+              <button onClick={() => setStatus(s.id, "confirmed")}>Подтвердить встречу</button>
+            )}
+            {requests[s.id] === "confirmed" && <b>Встреча подтверждена ✅</b>}
+          </div>
         ))}
         <button type="button" onClick={() => setIsEditing(true)}>Изменить профиль</button>
+        <p>P.S. Демо, заявки ни куда не отправляются</p>
       </main>
     );
   }
@@ -123,7 +142,7 @@ export default function App() {
       <fieldset><legend>Могу помочь</legend>{checks("can")}</fieldset>
       <fieldset><legend>Нужна помощь</legend>{checks("need")}</fieldset>
       {formError && <p role="alert">{formError}</p>}
-      <button type="submit">Создать профиль</button>
+      <button type="submit">Сохранить профиль</button>
     </form>
   );
 }
