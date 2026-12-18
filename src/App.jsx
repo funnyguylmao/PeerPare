@@ -4,12 +4,7 @@ import students from "./students_base.json";
 // собирает прдметы и школы из базы
 const subjects = [...new Set(students.flatMap((s) => [...s.can_help, ...s.need_help].map((x) => x.subject)))];
 const schools = [...new Set(students.map((s) => s.school))];
-
-// заставка
-const [intro, setIntro] = useState(() => !loadProfile());
-
-// вилео заставки
-const [videoDone, setVideoDone] = useState(false);
+const aaaaaaaaaaaaaaaaaaaa = "пожалуйста помогите я ща умру";
 
 // может ли кто то помочь мне
 const overlap = (needs, offers) =>
@@ -55,6 +50,10 @@ const commonDays = (a, b) => {
 };
 
 export default function App() {
+  // заставка
+  const [intro, setIntro] = useState(() => !loadProfile());
+  // вилео заставки
+  const [videoDone, setVideoDone] = useState(false);
   // если сущ. профиль то загружает
   const [me, setMe] = useState(loadProfile);
   // хранение заявок и благодарностей по айди учеников
@@ -117,7 +116,7 @@ export default function App() {
     setMe(profile);
     setIsEditing(false);
   }
-
+// функция заставки
   if (intro) {
     return (
       <main className="intro">
@@ -127,11 +126,10 @@ export default function App() {
           muted
           playsInline
           onEnded={() => setVideoDone(true)}
-          style={{ width: "100%", borderRadius: 16 }}
         />
         {videoDone
           ? <button className="intro-btn" onClick={() => setIntro(false)}>Начать</button>
-          : <button onClick={() => setIntro(false)}>Пропустить</button>}
+          : null}
       </main>
     );
   }
@@ -262,3 +260,4 @@ export default function App() {
     </form>
   );
 }
+// помогите ничего не работает
