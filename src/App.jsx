@@ -5,6 +5,12 @@ import students from "./students_base.json";
 const subjects = [...new Set(students.flatMap((s) => [...s.can_help, ...s.need_help].map((x) => x.subject)))];
 const schools = [...new Set(students.map((s) => s.school))];
 
+// заставка
+const [intro, setIntro] = useState(() => !loadProfile());
+
+// вилео заставки
+const [videoDone, setVideoDone] = useState(false);
+
 // может ли кто то помочь мне
 const overlap = (needs, offers) =>
   needs.some((n) => offers.some((o) => o.subject === n.subject));
@@ -112,6 +118,23 @@ export default function App() {
     setIsEditing(false);
   }
 
+  if (intro) {
+    return (
+      <main className="intro">
+        <video
+          src={`${import.meta.env.BASE_URL}intro.mp4`}
+          autoPlay
+          muted
+          playsInline
+          onEnded={() => setVideoDone(true)}
+          style={{ width: "100%", borderRadius: 16 }}
+        />
+        {videoDone
+          ? <button className="intro-btn" onClick={() => setIntro(false)}>Начать</button>
+          : <button onClick={() => setIntro(false)}>Пропустить</button>}
+      </main>
+    );
+  }
   // если профиль не редактиреуеься то показывает список подходящих студентов
   if (me && !isEditing) {
     const matches = students
