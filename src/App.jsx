@@ -12,15 +12,18 @@ const overlap = (needs, offers) =>
 const fits = (a, b) =>
   a.id !== b.id &&
   overlap(a.need_help, b.can_help) &&
-  overlap(b.need_help, a.can_help) &&
   (a.format === b.format || a.format.includes("/") || b.format.includes("/"));
 
 // дает баллы за совпадение профилей
 const score = (a, b) =>
   40 +
+  (overlap(b.need_help, a.can_help) ? 30 : 0) +
   (Math.abs(a.grade - b.grade) <= 1 ? 15 : 0) +
   (a.school === b.school ? 10 : 0) +
   (b.rating >= 4.8 ? 5 : 0);
+  
+const byId = (id) => students.find((s) => s.id === id);
+console.log(score(byId(6), byId(37)), score(byId(37), byId(6)));
 
 // загружает ппрофиль с памяти
 const loadProfile = () => {
@@ -43,16 +46,28 @@ export default function App() {
   const [me, setMe] = useState(loadProfile);
   const [requests, setRequests] = useState(
     () => JSON.parse(localStorage.getItem("requests")) || {});
+  const [thanks, setThanks] = useState(
+    () => JSON.parse(localStorage.getItem("thanks")) || {});
 
   function setStatus(id, status) {
     const next = { ...requests, [id]: status };
     localStorage.setItem("requests", JSON.stringify(next));
     setRequests(next);
   }
+
+  function say(id) {
+    if (thanks[id]) return;
+    const next = { ...thanks, [id]: 1 };
+    localStorage.setItem("thanks", JSON.stringify(next));
+    setThanks(next);
+  }
+
+  const badge = (n) => (n >= 5 ? "🏆 Легенда" : n >= 3 ? "⭐ Помощник" : n >= 1 ? "🌱 Новичок" : "");
   // редактирование профиля
   const [isEditing, setIsEditing] = useState(false);
   // когда форма заполнена не корректно то выводит ошибку
   const [formError, setFormError] = useState("");
+  const [view, setView] = useState("matches");
 
   // сохраняет профиль
   function save(e) {
@@ -92,10 +107,50 @@ export default function App() {
       .map((s) => ({ ...s, points: score(me, s) }))
       .sort((a, b) => b.points - a.points || b.rating - a.rating || a.id - b.id);
 
+    const total = Object.keys(thanks).length;
+    const confirmed = students.filter((s) => requests[s.id] === "confirmed");
+    const pending = students.filter((s) => requests[s.id] === "sent");
+
+    if (view === "sessions") {
+      return (
+        <main>
+          <button onClick={() => setView("matches")}>← Назад к поиску</button>
+          <h1>Мои встречи</h1>
+          <p>Благодарностей отправлено: {total} {badge(total)}</p>
+
+          <h2>Подтверждённые ✅</h2>
+          {confirmed.length === 0 && <p>Пока пусто, отправь заявку кому-нибудь 😉</p>}
+          {confirmed.map((s) => (
+            <div key={s.id}>
+              <p><b>{s.name}</b>, {s.grade} класс</p>
+              <p>{s.school}, {s.format}</p>
+              <p>Поможет по: {s.can_help
+                .filter((c) => me.need_help.some((n) => n.subject === c.subject))
+                .map((c) => c.subject).join(", ")}</p>
+              <p>Удобные дни: {s.available_days}</p>
+              {thanks[s.id]
+                ? <span>спасибо отправлено 💛</span>
+                : <button onClick={() => say(s.id)}>Сказать спасибо 💛</button>}
+            </div>
+          ))}
+
+          <h2>Ждут ответа ⏳</h2>
+          {pending.length === 0 && <p>Нет активных заявок</p>}
+          {pending.map((s) => (
+            <div key={s.id}>
+              <p>{s.name}, {s.grade} класс</p>
+              <button onClick={() => setStatus(s.id, null)}>Отменить заявку</button>
+            </div>
+          ))}
+        </main>
+      );
+    }
+
     return (
       <main>
         <h1>Привет, {me.name}!</h1>
         <p>Встречайтесь в школе или общественных местах и предупредите родителей или учителя</p>
+        <button onClick={() => setView("sessions")}>Мои встречи ({confirmed.length})</button>
         {matches.map((s) => (
           <div key={s.id}>
             <p>{s.name}, {s.grade} класс: {s.points} баллов</p>
@@ -105,11 +160,19 @@ export default function App() {
             {requests[s.id] === "sent" && (
               <button onClick={() => setStatus(s.id, "confirmed")}>Подтвердить встречу</button>
             )}
-            {requests[s.id] === "confirmed" && <b>Встреча подтверждена ✅</b>}
+            {requests[s.id] === "confirmed" && (
+            <>
+              <b>Встреча подтверждена ✅</b>
+              {thanks[s.id]
+                ? <span> Спасибо отправлено 💛</span>
+                : <button onClick={() => say(s.id)}>Сказать спасибо 💛</button>}
+            </>
+          )}
           </div>
         ))}
-        <button type="button" onClick={() => setIsEditing(true)}>Изменить профиль</button>
-        <p>P.S. Демо, заявки ни куда не отправляются</p>
+        <button type="button" onClick={() => setIsEditing(true)}>Изменить профиль</button> 
+        <p>Благодарностей отправлено: {total} {badge(total)}</p>
+        <p>P.S. Это демо, заявки ни куда не отправляются</p>
       </main>
     );
   }
@@ -142,7 +205,7 @@ export default function App() {
       <fieldset><legend>Могу помочь</legend>{checks("can")}</fieldset>
       <fieldset><legend>Нужна помощь</legend>{checks("need")}</fieldset>
       {formError && <p role="alert">{formError}</p>}
-      <button type="submit">Сохранить профиль</button>
+      <button type="submit">Сохранить профиль</button> <button onClick={() => { localStorage.clear(); location.reload(); }}>Сбросить всё</button>
     </form>
   );
 }

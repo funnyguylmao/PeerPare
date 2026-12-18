@@ -1,3 +1,12 @@
+body { max-width: 480px; margin: 0 auto; padding: 16px; font-family: system-ui, sans-serif; }
+button { padding: 10px 14px; margin: 4px 0; }
+input, select { padding: 10px; width: 100%; margin-bottom: 8px; }
+input:not([type="checkbox"]), select { padding: 10px; width: 100%; margin-bottom: 8px; box-sizing: border-box; }
+label { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+input[type="checkbox"] { width: 20px; height: 20px; margin: 0; }
+fieldset { margin-bottom: 12px; border-radius: 8px; }
+fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+legend { padding: 0 6px; }
 :root {
   --text: #6b6375;
   --text-h: #08060d;
