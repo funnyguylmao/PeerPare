@@ -1,16 +1,30 @@
-# React + Vite
+# PeerPare
+PeerPare -  Поделись и Подготовься
+Проблема: дорого стоящая подготовка и не понятное обьяснение от учителей
+Решение: создание платформы где можно согласовать встречи со сверстниками
+Целевая аудитория: ученики которым нужна доп. помощь и не хотят репетиторов 
+## При разработке проекта использовались: 
+языки программирования – JavaScript, CSS, HTML
+Фреймворки – React, Vite
+База данных – использовал предоставленную
+Программы – Node.js, npm, VS Code
+Сервисы – GitHub
+## Как запустить
+можно просто по https://funnyguylmao.github.io/PeerPare но можно установить локально
+требуется [Node.js](https://nodejs.org) (версия 18 или новее)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+```bash
+git clone https://github.com/funnyguylmao/PeerPare.git
+cd PeerPare
+npm install
+npm run dev
+```
 
-Currently, two official plugins are available:
+откройте адрес выданный терминалом
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+чтобы открыть на смартфоне то `npm run dev -- --host` и подключитесь по адресу вашей вайфай сети
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## сборка 
+```bash
+npm run build     # собрать проект
+```
